@@ -1,10 +1,10 @@
 name: pdf_combine
-description: "PDF Combine - Combine multiple PDF files into one with page selection"
+description: 'PDF Combine - Combine multiple PDF files into one with page selection'
 publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.9.0
 resolution: workspace
 
 dependencies:

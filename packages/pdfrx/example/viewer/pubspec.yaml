@@ -1,9 +1,9 @@
 name: pdfrx_example
-description: "Demonstrates how to use the pdfrx plugin."
+description: 'Demonstrates how to use the pdfrx plugin.'
 publish_to: 'none'
 
 environment:
-  sdk: ^3.9.2
+  sdk: ^3.9.0
 resolution: workspace
 
 dependencies:
