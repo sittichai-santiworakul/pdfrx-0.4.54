@@ -536,7 +536,7 @@ class _PdfViewerState extends State<PdfViewer>
                                     onPanStart: enableSelectionHandles ? null : _onTextPanStart,
                                     onPanUpdate: enableSelectionHandles ? null : _onTextPanUpdate,
                                     onPanEnd: enableSelectionHandles ? null : _onTextPanEnd,
-                                    supportedDevices: {
+                                    supportedDevices: const {
                                       // PointerDeviceKind.trackpad is intentionally not included here
                                       PointerDeviceKind.mouse,
                                       PointerDeviceKind.stylus,
@@ -2524,7 +2524,7 @@ class _PdfViewerState extends State<PdfViewer>
             left: offset.dx,
             top: offset.dy,
             child: WidgetSizeSniffer(
-              key: Key('magnifier'),
+              key: const Key('magnifier'),
               child: magnifier,
               onSizeChanged: (rect) {
                 _magnifierRect = rect.toLocal(context);
@@ -2637,7 +2637,7 @@ class _PdfViewerState extends State<PdfViewer>
           left: offset.dx,
           top: offset.dy,
           child: WidgetSizeSniffer(
-            key: Key('contextMenu'),
+            key: const Key('contextMenu'),
             child: contextMenu,
             onSizeChanged: (rect) {
               _contextMenuRect = rect.toLocal(context);
@@ -2670,7 +2670,7 @@ class _PdfViewerState extends State<PdfViewer>
               onPanUpdate: (details) => _onSelectionHandlePanUpdate(_TextSelectionPart.a, details),
               onPanEnd: (details) => _onSelectionHandlePanEnd(_TextSelectionPart.a, details),
               child: WidgetSizeSniffer(
-                key: Key('anchorA'),
+                key: const Key('anchorA'),
                 child: anchorA,
                 onSizeChanged: (rect) {
                   _anchorARect = rect.toLocal(context);
@@ -2695,7 +2695,7 @@ class _PdfViewerState extends State<PdfViewer>
               onPanUpdate: (details) => _onSelectionHandlePanUpdate(_TextSelectionPart.b, details),
               onPanEnd: (details) => _onSelectionHandlePanEnd(_TextSelectionPart.b, details),
               child: WidgetSizeSniffer(
-                key: Key('anchorB'),
+                key: const Key('anchorB'),
                 child: anchorB,
                 onSizeChanged: (rect) {
                   _anchorBRect = rect.toLocal(context);
@@ -2766,7 +2766,7 @@ class _PdfViewerState extends State<PdfViewer>
             ..style = PaintingStyle.fill,
         );
       }, hitTestFunction: (position) => position.dx >= 0 && position.dx <= 30 && position.dy >= 0 && position.dy <= 30),
-      size: Size(30, 30),
+      size: const Size(30, 30),
     );
   }
 
@@ -2834,6 +2834,7 @@ class _PdfViewerState extends State<PdfViewer>
           state,
         );
     }
+    return null;
   }
 
   Rect _getMagnifierRect(
@@ -2903,7 +2904,7 @@ class _PdfViewerState extends State<PdfViewer>
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 8, spreadRadius: 2)],
+        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 8, spreadRadius: 2)],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(30),
