@@ -73,6 +73,10 @@ class InteractiveViewer extends StatefulWidget {
     this.maxScale = 8.0,
     this.minScale = 0.8,
     this.interactionEndFrictionCoefficient = _kDrag,
+    this.interactionEndFrictionCoefficientY,
+    this.isUseCheckCurrentAxis = false,
+    this.tFinalDuration = 1000,
+    this.tFinalDurationAxis = 2000,
     this.onInteractionEnd,
     this.onInteractionStart,
     this.onInteractionUpdate,
@@ -86,22 +90,22 @@ class InteractiveViewer extends StatefulWidget {
     this.scrollPhysics,
     this.scrollPhysicsScale,
     this.scrollPhysicsAutoAdjustBoundaries = true,
-  }) : assert(minScale > 0),
-       assert(interactionEndFrictionCoefficient > 0),
-       assert(minScale.isFinite),
-       assert(maxScale > 0),
-       assert(!maxScale.isNaN),
-       assert(maxScale >= minScale),
-       // boundaryMargin must be either fully infinite or fully finite, but not
-       // a mix of both.
-       assert(
-         (boundaryMargin.horizontal.isInfinite && boundaryMargin.vertical.isInfinite) ||
-             (boundaryMargin.top.isFinite &&
-                 boundaryMargin.right.isFinite &&
-                 boundaryMargin.bottom.isFinite &&
-                 boundaryMargin.left.isFinite),
-       ),
-       builder = null;
+  })  : assert(minScale > 0),
+        assert(interactionEndFrictionCoefficient > 0),
+        assert(minScale.isFinite),
+        assert(maxScale > 0),
+        assert(!maxScale.isNaN),
+        assert(maxScale >= minScale),
+        // boundaryMargin must be either fully infinite or fully finite, but not
+        // a mix of both.
+        assert(
+          (boundaryMargin.horizontal.isInfinite && boundaryMargin.vertical.isInfinite) ||
+              (boundaryMargin.top.isFinite &&
+                  boundaryMargin.right.isFinite &&
+                  boundaryMargin.bottom.isFinite &&
+                  boundaryMargin.left.isFinite),
+        ),
+        builder = null;
 
   /// Creates an InteractiveViewer for a child that is created on demand.
   ///
@@ -121,6 +125,10 @@ class InteractiveViewer extends StatefulWidget {
     this.maxScale = 8.0,
     this.minScale = 0.8,
     this.interactionEndFrictionCoefficient = _kDrag,
+    this.interactionEndFrictionCoefficientY,
+    this.isUseCheckCurrentAxis = false,
+    this.tFinalDuration = 1000,
+    this.tFinalDurationAxis = 2000,
     this.onInteractionEnd,
     this.onInteractionStart,
     this.onInteractionUpdate,
@@ -134,23 +142,23 @@ class InteractiveViewer extends StatefulWidget {
     this.scrollPhysics,
     this.scrollPhysicsScale,
     this.scrollPhysicsAutoAdjustBoundaries = true,
-  }) : assert(minScale > 0),
-       assert(interactionEndFrictionCoefficient > 0),
-       assert(minScale.isFinite),
-       assert(maxScale > 0),
-       assert(!maxScale.isNaN),
-       assert(maxScale >= minScale),
-       // boundaryMargin must be either fully infinite or fully finite, but not
-       // a mix of both.
-       assert(
-         (boundaryMargin.horizontal.isInfinite && boundaryMargin.vertical.isInfinite) ||
-             (boundaryMargin.top.isFinite &&
-                 boundaryMargin.right.isFinite &&
-                 boundaryMargin.bottom.isFinite &&
-                 boundaryMargin.left.isFinite),
-       ),
-       constrained = false,
-       child = null;
+  })  : assert(minScale > 0),
+        assert(interactionEndFrictionCoefficient > 0),
+        assert(minScale.isFinite),
+        assert(maxScale > 0),
+        assert(!maxScale.isNaN),
+        assert(maxScale >= minScale),
+        // boundaryMargin must be either fully infinite or fully finite, but not
+        // a mix of both.
+        assert(
+          (boundaryMargin.horizontal.isInfinite && boundaryMargin.vertical.isInfinite) ||
+              (boundaryMargin.top.isFinite &&
+                  boundaryMargin.right.isFinite &&
+                  boundaryMargin.bottom.isFinite &&
+                  boundaryMargin.left.isFinite),
+        ),
+        constrained = false,
+        child = null;
 
   /// The alignment of the child's origin, relative to the size of the box.
   final Alignment? alignment;
@@ -307,6 +315,18 @@ class InteractiveViewer extends StatefulWidget {
   ///
   /// Must be a finite number greater than zero.
   final double interactionEndFrictionCoefficient;
+
+  /// Optional friction coefficient for the Y axis only.
+  final double? interactionEndFrictionCoefficientY;
+
+  /// If true, inertial pan duration is adjusted based on the current pan axis.
+  final bool isUseCheckCurrentAxis;
+
+  /// Base duration multiplier used when computing inertial pan duration.
+  final int tFinalDuration;
+
+  /// Duration multiplier for vertical-axis pan when [isUseCheckCurrentAxis] is true.
+  final int tFinalDurationAxis;
 
   /// Called when the user ends a pan or scale gesture on the widget.
   ///
@@ -602,12 +622,10 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
       final proposedX = currentOffset.dx - alignedTranslation.dx;
       final proposedY = currentOffset.dy - alignedTranslation.dy;
 
-      final overscrollX = proposedX == currentOffset.dx
-          ? 0
-          : physics.applyBoundaryConditions(metricsX, proposedX); // : 0.
-      final overscrollY = proposedY == currentOffset.dy
-          ? 0
-          : physics.applyBoundaryConditions(metricsY, proposedY); // : 0.
+      final overscrollX =
+          proposedX == currentOffset.dx ? 0 : physics.applyBoundaryConditions(metricsX, proposedX); // : 0.
+      final overscrollY =
+          proposedY == currentOffset.dy ? 0 : physics.applyBoundaryConditions(metricsY, proposedY); // : 0.
 
       // If the overscroll is zero, the ScrollPhysics (such as BouncingScrollPhysics) is
       // enabling us to go out of boundaries, so we apply physics to the translation.
@@ -684,9 +702,10 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
       offendingCorrectedDistance.dx == 0.0 ? correctedTotalTranslation.dx : 0.0,
       offendingCorrectedDistance.dy == 0.0 ? correctedTotalTranslation.dy : 0.0,
     );
-    return matrix.clone()..setTranslation(
-      Vector3(unidirectionalCorrectedTotalTranslation.dx, unidirectionalCorrectedTotalTranslation.dy, 0.0),
-    );
+    return matrix.clone()
+      ..setTranslation(
+        Vector3(unidirectionalCorrectedTotalTranslation.dx, unidirectionalCorrectedTotalTranslation.dy, 0.0),
+      );
   }
 
   // Return a new matrix representing the given matrix after applying the given
@@ -967,10 +986,10 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
 
           final flingVelocityX =
               math.min(details.velocity.pixelsPerSecond.dx.abs(), widget.scrollPhysics!.maxFlingVelocity) *
-              details.velocity.pixelsPerSecond.dx.sign;
+                  details.velocity.pixelsPerSecond.dx.sign;
           final flingVelocityY =
               math.min(details.velocity.pixelsPerSecond.dy.abs(), widget.scrollPhysics!.maxFlingVelocity) *
-              details.velocity.pixelsPerSecond.dy.sign;
+                  details.velocity.pixelsPerSecond.dy.sign;
 
           final metricsX = _calculateScrollMetrics(adjustedOffset.dx, AxisDirection.right);
           final metricsY = _calculateScrollMetrics(adjustedOffset.dy, AxisDirection.down);
@@ -1005,7 +1024,7 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
             details.velocity.pixelsPerSecond.dx,
           );
           final frictionSimulationY = FrictionSimulation(
-            widget.interactionEndFrictionCoefficient,
+            widget.interactionEndFrictionCoefficientY ?? widget.interactionEndFrictionCoefficient,
             translation.dy,
             details.velocity.pixelsPerSecond.dy,
           );
@@ -1017,7 +1036,13 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
             begin: translation,
             end: Offset(frictionSimulationX.finalX, frictionSimulationY.finalX),
           ).animate(CurvedAnimation(parent: _controller, curve: Curves.decelerate));
-          _controller.duration = Duration(milliseconds: (tFinal * 1000).round());
+          _controller.duration = widget.isUseCheckCurrentAxis
+              ? Duration(
+                  milliseconds:
+                      (tFinal * (_currentAxis == Axis.vertical ? widget.tFinalDurationAxis : widget.tFinalDuration))
+                          .round(),
+                )
+              : Duration(milliseconds: (tFinal * widget.tFinalDuration).round());
           _animation!.addListener(_handleInertiaAnimation);
           _controller.forward();
         }
@@ -1215,8 +1240,8 @@ class InteractiveViewerState extends State<InteractiveViewer> with TickerProvide
     // Use original boundaryMargin unless a specific one is passed for override.
     final baseMargin =
         (overrideAutoAdjustBoundaries && !widget.scrollPhysicsAutoAdjustBoundaries) || boundaryMargin == null
-        ? _originalBoundaryMargin
-        : boundaryMargin;
+            ? _originalBoundaryMargin
+            : boundaryMargin;
 
     // If boundaries are infinite, provide very large finite extents to disable clamping
     if (_boundaryRect.isInfinite) {

@@ -64,11 +64,11 @@ class PdfViewer extends StatefulWidget {
     this.params = const PdfViewerParams(),
     this.initialPageNumber = 1,
   }) : documentRef = PdfDocumentRefAsset(
-         assetName,
-         passwordProvider: passwordProvider,
-         firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
-         useProgressiveLoading: useProgressiveLoading,
-       );
+          assetName,
+          passwordProvider: passwordProvider,
+          firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
+          useProgressiveLoading: useProgressiveLoading,
+        );
 
   /// Create [PdfViewer] from a file.
   ///
@@ -89,11 +89,11 @@ class PdfViewer extends StatefulWidget {
     this.params = const PdfViewerParams(),
     this.initialPageNumber = 1,
   }) : documentRef = PdfDocumentRefFile(
-         path,
-         passwordProvider: passwordProvider,
-         firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
-         useProgressiveLoading: useProgressiveLoading,
-       );
+          path,
+          passwordProvider: passwordProvider,
+          firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
+          useProgressiveLoading: useProgressiveLoading,
+        );
 
   /// Create [PdfViewer] from a URI.
   ///
@@ -122,15 +122,15 @@ class PdfViewer extends StatefulWidget {
     bool withCredentials = false,
     Duration? timeout,
   }) : documentRef = PdfDocumentRefUri(
-         uri,
-         passwordProvider: passwordProvider,
-         firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
-         useProgressiveLoading: useProgressiveLoading,
-         preferRangeAccess: preferRangeAccess,
-         headers: headers,
-         withCredentials: withCredentials,
-         timeout: timeout,
-       );
+          uri,
+          passwordProvider: passwordProvider,
+          firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
+          useProgressiveLoading: useProgressiveLoading,
+          preferRangeAccess: preferRangeAccess,
+          headers: headers,
+          withCredentials: withCredentials,
+          timeout: timeout,
+        );
 
   /// Create [PdfViewer] from a byte data.
   ///
@@ -154,12 +154,12 @@ class PdfViewer extends StatefulWidget {
     this.params = const PdfViewerParams(),
     this.initialPageNumber = 1,
   }) : documentRef = PdfDocumentRefData(
-         data,
-         sourceName: sourceName,
-         passwordProvider: passwordProvider,
-         firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
-         useProgressiveLoading: useProgressiveLoading,
-       );
+          data,
+          sourceName: sourceName,
+          passwordProvider: passwordProvider,
+          firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
+          useProgressiveLoading: useProgressiveLoading,
+        );
 
   /// Create [PdfViewer] from a custom source.
   ///
@@ -185,13 +185,13 @@ class PdfViewer extends StatefulWidget {
     this.params = const PdfViewerParams(),
     this.initialPageNumber = 1,
   }) : documentRef = PdfDocumentRefCustom(
-         fileSize: fileSize,
-         read: read,
-         sourceName: sourceName,
-         passwordProvider: passwordProvider,
-         firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
-         useProgressiveLoading: useProgressiveLoading,
-       );
+          fileSize: fileSize,
+          read: read,
+          sourceName: sourceName,
+          passwordProvider: passwordProvider,
+          firstAttemptByEmptyPassword: firstAttemptByEmptyPassword,
+          useProgressiveLoading: useProgressiveLoading,
+        );
 
   /// [PdfDocumentRef] that represents the PDF document.
   final PdfDocumentRef documentRef;
@@ -504,6 +504,10 @@ class _PdfViewerState extends State<PdfViewer>
                         onInteractionStart: _onInteractionStart,
                         onInteractionUpdate: widget.params.onInteractionUpdate,
                         interactionEndFrictionCoefficient: widget.params.interactionEndFrictionCoefficient,
+                        interactionEndFrictionCoefficientY: widget.params.interactionEndFrictionCoefficientY,
+                        isUseCheckCurrentAxis: widget.params.isUseCheckCurrentAxis,
+                        tFinalDuration: widget.params.tFinalDuration,
+                        tFinalDurationAxis: widget.params.tFinalDurationAxis,
                         onWheelDelta: widget.params.scrollByMouseWheel != null ? _onWheelDelta : null,
                         scrollPhysics: widget.params.scrollPhysics,
                         scrollPhysicsScale: widget.params.scrollPhysicsScale,
@@ -642,8 +646,7 @@ class _PdfViewerState extends State<PdfViewer>
         _pageNumber = _gotoTargetPageNumber = _calcInitialPageNumber();
         _calcCoverFitScale();
         _calcZoomStopTable();
-        final zoom =
-            widget.params.calculateInitialZoom?.call(
+        final zoom = widget.params.calculateInitialZoom?.call(
               _document!,
               _controller!,
               _alternativeFitScale ?? _coverScale!,
@@ -965,8 +968,7 @@ class _PdfViewerState extends State<PdfViewer>
     // Scroll percentage mode
     if (_usingScrollPercentageMode) {
       final scrollPosition = isHorizontal ? visibleRect.left : visibleRect.top;
-      final scrollLength =
-          (isHorizontal ? layout.documentSize.width : layout.documentSize.height) -
+      final scrollLength = (isHorizontal ? layout.documentSize.width : layout.documentSize.height) -
           (isHorizontal ? visibleRect.width : visibleRect.height);
       final scrollPercentage = scrollLength > 0 ? (scrollPosition / scrollLength).clamp(0.0, 1.0) : 0.0;
       return ((scrollPercentage * layout.pageLayouts.length).floor() + 1).clamp(1, layout.pageLayouts.length);
@@ -1076,8 +1078,8 @@ class _PdfViewerState extends State<PdfViewer>
     _minScale = !widget.params.useAlternativeFitScaleAsMinScale
         ? widget.params.minScale
         : _alternativeFitScale == null
-        ? _coverScale!
-        : min(_coverScale!, _alternativeFitScale!);
+            ? _coverScale!
+            : min(_coverScale!, _alternativeFitScale!);
   }
 
   void _calcZoomStopTable() {
@@ -1162,8 +1164,7 @@ class _PdfViewerState extends State<PdfViewer>
     final extraHeight = effectiveHeight - viewSize.height;
     final extraBoundaryVertical = extraHeight < 0 ? (-extraHeight / 2) / zoom : 0.0;
 
-    _adjustedBoundaryMargins =
-        boundaryMargin +
+    _adjustedBoundaryMargins = boundaryMargin +
         EdgeInsets.fromLTRB(
           extraBoundaryHorizontal,
           extraBoundaryVertical,
@@ -1296,8 +1297,7 @@ class _PdfViewerState extends State<PdfViewer>
       final previewImage = cache.pageImages[page.pageNumber];
       final partial = cache.pageImagesPartial[page.pageNumber];
 
-      final getPageRenderingScale =
-          widget.params.getPageRenderingScale ??
+      final getPageRenderingScale = widget.params.getPageRenderingScale ??
           (context, page, controller, estimatedScale) {
             final max = widget.params.onePassRenderingSizeThreshold;
             if (page.width > max || page.height > max) {
@@ -1752,8 +1752,8 @@ class _PdfViewerState extends State<PdfViewer>
         if (params != null && params.length >= 2) {
           final zoom = params.length >= 3
               ? params[2] != null && params[2] != 0.0
-                    ? params[2]!
-                    : _currentZoom
+                  ? params[2]!
+                  : _currentZoom
               : 1.0;
           final hw = _viewSize!.width / 2 / zoom;
           final hh = _viewSize!.height / 2 / zoom;
@@ -1843,13 +1843,13 @@ class _PdfViewerState extends State<PdfViewer>
         rect.left < restrictedRect.left
             ? rect.left
             : rect.right < restrictedRect.right
-            ? restrictedRect.left
-            : restrictedRect.left + rect.right - restrictedRect.right,
+                ? restrictedRect.left
+                : restrictedRect.left + rect.right - restrictedRect.right,
         rect.top < restrictedRect.top
             ? rect.top
             : rect.bottom < restrictedRect.bottom
-            ? restrictedRect.top
-            : restrictedRect.top + rect.bottom - restrictedRect.bottom,
+                ? restrictedRect.top
+                : restrictedRect.top + rect.bottom - restrictedRect.bottom,
         restrictedRect.width,
         restrictedRect.height,
       );
@@ -1866,10 +1866,11 @@ class _PdfViewerState extends State<PdfViewer>
     required Rect rect,
     PdfPageAnchor? anchor,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _goTo(
-    _calcMatrixForArea(rect: rect, anchor: anchor),
-    duration: duration,
-  );
+  }) =>
+      _goTo(
+        _calcMatrixForArea(rect: rect, anchor: anchor),
+        duration: duration,
+      );
 
   Future<void> _goToPage({
     required int pageNumber,
@@ -1993,13 +1994,15 @@ class _PdfViewerState extends State<PdfViewer>
     bool loop = false,
     Offset? zoomCenter,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _setZoom(zoomCenter ?? _centerPosition, _getNextZoom(loop: loop), duration: duration);
+  }) =>
+      _setZoom(zoomCenter ?? _centerPosition, _getNextZoom(loop: loop), duration: duration);
 
   Future<void> _zoomDown({
     bool loop = false,
     Offset? zoomCenter,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _setZoom(zoomCenter ?? _centerPosition, _getPreviousZoom(loop: loop), duration: duration);
+  }) =>
+      _setZoom(zoomCenter ?? _centerPosition, _getPreviousZoom(loop: loop), duration: duration);
 
   RenderBox? get _renderBox {
     final renderBox = context.findRenderObject();
@@ -2318,10 +2321,9 @@ class _PdfViewerState extends State<PdfViewer>
         final state = _selPartMoving == _TextSelectionPart.a
             ? PdfViewerTextSelectionAnchorHandleState.dragging
             : _hoverOn == _TextSelectionPart.a
-            ? PdfViewerTextSelectionAnchorHandleState.hover
-            : PdfViewerTextSelectionAnchorHandleState.normal;
-        final offset =
-            widget.params.textSelectionParams?.calcSelectionHandleOffset?.call(context, _textSelA!, state) ??
+                ? PdfViewerTextSelectionAnchorHandleState.hover
+                : PdfViewerTextSelectionAnchorHandleState.normal;
+        final offset = widget.params.textSelectionParams?.calcSelectionHandleOffset?.call(context, _textSelA!, state) ??
             Offset.zero;
         switch (_textSelA!.direction) {
           case PdfTextDirection.ltr:
@@ -2341,10 +2343,9 @@ class _PdfViewerState extends State<PdfViewer>
         final state = _selPartMoving == _TextSelectionPart.b
             ? PdfViewerTextSelectionAnchorHandleState.dragging
             : _hoverOn == _TextSelectionPart.b
-            ? PdfViewerTextSelectionAnchorHandleState.hover
-            : PdfViewerTextSelectionAnchorHandleState.normal;
-        final offset =
-            widget.params.textSelectionParams?.calcSelectionHandleOffset?.call(context, _textSelB!, state) ??
+                ? PdfViewerTextSelectionAnchorHandleState.hover
+                : PdfViewerTextSelectionAnchorHandleState.normal;
+        final offset = widget.params.textSelectionParams?.calcSelectionHandleOffset?.call(context, _textSelB!, state) ??
             Offset.zero;
         switch (_textSelB!.direction) {
           case PdfTextDirection.ltr:
@@ -2466,12 +2467,11 @@ class _PdfViewerState extends State<PdfViewer>
       final textAnchor = textAnchorMoving == _TextSelectionPart.a
           ? _textSelA!
           : textAnchorMoving == _TextSelectionPart.b
-          ? _textSelB!
-          : (_selPartLastMoved == _TextSelectionPart.a ? _textSelA! : _textSelB!);
+              ? _textSelB!
+              : (_selPartLastMoved == _TextSelectionPart.a ? _textSelA! : _textSelB!);
       final magnifierParams = widget.params.textSelectionParams?.magnifier ?? const PdfViewerSelectionMagnifierParams();
 
-      final magnifierEnabled =
-          (magnifierParams.enabled ?? _selectionPointerDeviceKind == PointerDeviceKind.touch) &&
+      final magnifierEnabled = (magnifierParams.enabled ?? _selectionPointerDeviceKind == PointerDeviceKind.touch) &&
           (magnifierParams.shouldShowMagnifierForAnchor ?? _shouldShowMagnifierForAnchor)(
             textAnchor,
             _controller!,
@@ -2481,8 +2481,7 @@ class _PdfViewerState extends State<PdfViewer>
         final anchorLocalRect = textAnchorMoving == _TextSelectionPart.a ? rectA : rectB;
         final handleLocalRect = textAnchorMoving == _TextSelectionPart.a ? _anchorARect! : _anchorBRect!;
         // Calculate final magnifier position before calling builder
-        final magnifierPosition =
-            (magnifierParams.calcPosition ?? calcPosition)(
+        final magnifierPosition = (magnifierParams.calcPosition ?? calcPosition)(
               _magnifierRect?.size,
               anchorLocalRect,
               handleLocalRect,
@@ -2540,8 +2539,7 @@ class _PdfViewerState extends State<PdfViewer>
       }
     }
 
-    final showContextMenuAutomatically =
-        widget.params.textSelectionParams?.showContextMenuAutomatically ??
+    final showContextMenuAutomatically = widget.params.textSelectionParams?.showContextMenuAutomatically ??
         _selectionPointerDeviceKind == PointerDeviceKind.touch;
     var showContextMenu = false;
     if (_contextMenuDocumentPosition != null) {
@@ -2563,9 +2561,8 @@ class _PdfViewerState extends State<PdfViewer>
             _selPartLastMoved == _TextSelectionPart.b ||
             _isSelectingAllText) &&
         isCopyTextEnabled) {
-      final localOffset = _contextMenuDocumentPosition != null
-          ? offsetToLocal(context, _contextMenuDocumentPosition!)
-          : null;
+      final localOffset =
+          _contextMenuDocumentPosition != null ? offsetToLocal(context, _contextMenuDocumentPosition!) : null;
 
       Offset? a, b;
       if (isMobile) {
@@ -2627,14 +2624,14 @@ class _PdfViewerState extends State<PdfViewer>
         final textAnchor = _selPartLastMoved == _TextSelectionPart.a
             ? _textSelA
             : _selPartLastMoved == _TextSelectionPart.b
-            ? _textSelB
-            : null;
+                ? _textSelB
+                : null;
         final anchorLocalRect = _selPartLastMoved == _TextSelectionPart.a ? rectA : rectB;
         final handleLocalRect = _selPartLastMoved == _TextSelectionPart.a ? _anchorARect : _anchorBRect;
         final offset = localOffset != null
             ? normalizeWidgetPosition(localOffset, _contextMenuRect?.size)
             : (calcPosition(_contextMenuRect?.size, anchorLocalRect, handleLocalRect, textAnchor, _pointerOffset) ??
-                  Offset.zero);
+                Offset.zero);
 
         contextMenu = Positioned(
           left: offset.dx,
@@ -2693,7 +2690,6 @@ class _PdfViewerState extends State<PdfViewer>
             onEnter: (details) => _onSelectionHandleEnter(_TextSelectionPart.b, details),
             onExit: (details) => _onSelectionHandleExit(_TextSelectionPart.b, details),
             onHover: (details) => _onSelectionHandleHover(_TextSelectionPart.b, details),
-
             child: GestureDetector(
               onPanStart: (details) => _onSelectionHandlePanStart(_TextSelectionPart.b, details),
               onPanUpdate: (details) => _onSelectionHandlePanUpdate(_TextSelectionPart.b, details),
@@ -2878,8 +2874,7 @@ class _PdfViewerState extends State<PdfViewer>
               _paintPagesCustom(
                 canvas,
                 cache: _magnifierImageCache,
-                maxImageCacheBytes:
-                    widget.params.textSelectionParams?.magnifier?.maxImageBytesCachedOnMemory ??
+                maxImageCacheBytes: widget.params.textSelectionParams?.magnifier?.maxImageBytesCachedOnMemory ??
                     PdfViewerSelectionMagnifierParams.defaultMaxImageBytesCachedOnMemory,
                 targetRect: rectToDraw,
                 scale: magScale * MediaQuery.of(context).devicePixelRatio,
@@ -3205,9 +3200,8 @@ class _PdfViewerState extends State<PdfViewer>
         continue;
       }
       final page = _document!.pages[i];
-      final point = offset
-          .translate(-pageRect.left, -pageRect.top)
-          .toPdfPoint(page: page, scaledPageSize: pageRect.size);
+      final point =
+          offset.translate(-pageRect.left, -pageRect.top).toPdfPoint(page: page, scaledPageSize: pageRect.size);
       final f = text.fragments.firstWhereOrNull((f) => f.bounds.containsPoint(point));
       if (f == null) {
         continue;
@@ -3391,8 +3385,7 @@ class _PdfPageImageCache {
   }) {
     pageNumbers.sort((a, b) => dist(b).compareTo(dist(a)));
     int getBytesConsumed(ui.Image? image) => image == null ? 0 : (image.width * image.height * 4).toInt();
-    var bytesConsumed =
-        pageImages.values.fold(0, (sum, e) => sum + getBytesConsumed(e.image)) +
+    var bytesConsumed = pageImages.values.fold(0, (sum, e) => sum + getBytesConsumed(e.image)) +
         pageImagesPartial.values.fold(0, (sum, e) => sum + getBytesConsumed(e.image));
     for (final key in pageNumbers) {
       final removed = pageImages.remove(key);
@@ -3535,8 +3528,8 @@ class PdfTextSelectionRange {
   ///
   /// The points can be in any order; the constructor will ensure that [start] is less than or equal to [end].
   PdfTextSelectionRange.fromPoints(PdfTextSelectionPoint a, PdfTextSelectionPoint b)
-    : start = a <= b ? a : b,
-      end = a <= b ? b : a;
+      : start = a <= b ? a : b,
+        end = a <= b ? b : a;
 
   /// The start point of the text selection.
   final PdfTextSelectionPoint start;
@@ -3777,7 +3770,8 @@ class PdfViewerController extends ValueListenable<Matrix4> {
     FutureOr<T> Function(PdfDocument document) task, {
     bool ensureLoaded = true,
     Completer? cancelLoading,
-  }) => documentRef.resolveListenable().useDocument(task, ensureLoaded: ensureLoaded, cancelLoading: cancelLoading);
+  }) =>
+      documentRef.resolveListenable().useDocument(task, ensureLoaded: ensureLoaded, cancelLoading: cancelLoading);
 
   @override
   Matrix4 get value => _state._txController.value;
@@ -3816,7 +3810,8 @@ class PdfViewerController extends ValueListenable<Matrix4> {
     required Rect rect,
     PdfPageAnchor? anchor,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _state._goToArea(rect: rect, anchor: anchor, duration: duration);
+  }) =>
+      _state._goToArea(rect: rect, anchor: anchor, duration: duration);
 
   /// Go to the specified page.
   ///
@@ -3825,7 +3820,8 @@ class PdfViewerController extends ValueListenable<Matrix4> {
     required int pageNumber,
     PdfPageAnchor? anchor,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _state._goToPage(pageNumber: pageNumber, anchor: anchor, duration: duration);
+  }) =>
+      _state._goToPage(pageNumber: pageNumber, anchor: anchor, duration: duration);
 
   /// Go to the specified area inside the page.
   ///
@@ -3837,7 +3833,8 @@ class PdfViewerController extends ValueListenable<Matrix4> {
     required PdfRect rect,
     PdfPageAnchor? anchor,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _state._goToRectInsidePage(pageNumber: pageNumber, rect: rect, anchor: anchor, duration: duration);
+  }) =>
+      _state._goToRectInsidePage(pageNumber: pageNumber, rect: rect, anchor: anchor, duration: duration);
 
   /// Calculate the rectangle for the specified area inside the page.
   ///
@@ -4018,7 +4015,8 @@ class PdfViewerController extends ValueListenable<Matrix4> {
     bool loop = false,
     Offset? zoomCenter,
     Duration duration = const Duration(milliseconds: 200),
-  }) => _state._zoomDown(loop: loop, zoomCenter: zoomCenter, duration: duration);
+  }) =>
+      _state._zoomDown(loop: loop, zoomCenter: zoomCenter, duration: duration);
 
   /// Set the zoom ratio with the document point corresponding to the specified local position is kept unmoved
   /// on the view.
@@ -4182,10 +4180,10 @@ extension PdfMatrix4Ext on Matrix4 {
   /// Because [Matrix4] does not have the information of the view size,
   /// this function calculates the visible rectangle based on the specified view size.
   Rect calcVisibleRect(Size viewSize, {double margin = 0}) => Rect.fromCenter(
-    center: calcPosition(viewSize),
-    width: (viewSize.width - margin * 2) / zoom,
-    height: (viewSize.height - margin * 2) / zoom,
-  );
+        center: calcPosition(viewSize),
+        width: (viewSize.width - margin * 2) / zoom,
+        height: (viewSize.height - margin * 2) / zoom,
+      );
 
   Offset transformOffset(Offset xy) {
     final x = xy.dx;
